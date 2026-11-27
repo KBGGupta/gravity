@@ -178,9 +178,54 @@ async function loadConfig() {
     document.getElementById("txtApiKey").value = data.api_key || "";
     document.getElementById("txtBaseUrl").value = data.base_url || "http://localhost:11434/v1";
     document.getElementById("chkVoiceFeedback").checked = data.voice_feedback !== false;
+
+    // Check Ollama status
+    checkOllamaHealth();
   } catch (err) {
     console.error("Failed to load config:", err);
   }
+}
+
+async function checkOllamaHealth() {
+  try {
+    const res = await fetch("/api/health/ollama");
+    const data = await res.json();
+    const banner = document.getElementById("ollamaNoticeBanner");
+    const provSelect = document.getElementById("selProvider");
+    const provider = provSelect ? provSelect.value : "ollama";
+
+    if (provider === "ollama" && !data.online) {
+      if (banner) banner.style.display = "flex";
+      const badge = document.getElementById("modelBadge");
+      if (badge) badge.textContent = "Ollama (Offline)";
+    } else {
+      if (banner) banner.style.display = "none";
+    }
+  } catch (err) {
+    // ignore
+  }
+}
+
+async function quickSwitchToDemo() {
+  try {
+    const res = await fetch("/api/provider/quick-switch", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ provider: "demo" })
+    });
+    if (res.ok) {
+      dismissOllamaBanner();
+      await loadConfig();
+      appendMessage("system", "⚡ Switched to Built-in Smart Engine! You can now create files, run commands, and test tools without needing Ollama.");
+    }
+  } catch (err) {
+    alert("Switch failed: " + err.message);
+  }
+}
+
+function dismissOllamaBanner() {
+  const banner = document.getElementById("ollamaNoticeBanner");
+  if (banner) banner.style.display = "none";
 }
 
 async function saveSettings() {

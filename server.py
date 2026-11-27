@@ -75,6 +75,16 @@ class AgentHttpHandler(http.server.BaseHTTPRequestHandler):
 
         if path == "/api/config":
             self.send_json(state.config)
+        elif path == "/api/health/ollama":
+            import socket
+            ollama_online = False
+            try:
+                s = socket.create_connection(("127.0.0.1", 11434), timeout=0.4)
+                s.close()
+                ollama_online = True
+            except Exception:
+                ollama_online = False
+            self.send_json({"online": ollama_online})
         elif path == "/api/messages":
             query = parse_qs(parsed.query)
             since = int(query.get("since", [0])[0])
@@ -150,6 +160,17 @@ class AgentHttpHandler(http.server.BaseHTTPRequestHandler):
         elif path == "/api/config":
             state.update_config(payload)
             self.send_json({"status": "updated", "config": state.config})
+
+        elif path == "/api/provider/quick-switch":
+            prov = payload.get("provider", "demo")
+            state.config["provider"] = prov
+            if prov == "demo":
+                state.config["model_name"] = "smart-engine"
+            save_config(state.config)
+            state.agent.update_config(state.config)
+            if state.config.get("voice_feedback", True):
+                speaker.speak(f"Switched provider to {prov}.")
+            self.send_json({"status": "switched", "config": state.config})
 
         elif path == "/api/config/reset":
             ws = state.config.get("workspace_dir", ".")

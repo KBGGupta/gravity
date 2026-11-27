@@ -83,6 +83,19 @@
 
       <!-- VIEW 1: CHAT CANVAS -->
       <section id="viewChat" class="view-panel active" role="tabpanel" aria-labelledby="tabChat">
+        <!-- NOTICE BANNER (When Ollama is offline) -->
+        <div id="ollamaNoticeBanner" class="alert-banner" role="alert" style="display: none;">
+          <div class="alert-left">
+            <span class="alert-icon">⚠️</span>
+            <span class="alert-text"><strong>Ollama is not running</strong> at http://localhost:11434.</span>
+          </div>
+          <div class="alert-actions">
+            <button class="btn-banner-action" onclick="quickSwitchToDemo()" title="Switch to built-in smart engine without needing Ollama">⚡ Switch to Smart Mode</button>
+            <button class="btn-banner-secondary" onclick="switchView('settings')">⚙️ Settings</button>
+            <button class="btn-banner-close" onclick="dismissOllamaBanner()" aria-label="Dismiss banner">✕</button>
+          </div>
+        </div>
+
         <div class="chat-scroll" id="chatScroll" role="log" aria-live="polite" aria-label="Chat and agent tool execution log" tabindex="0">
           <!-- Welcome Message -->
           <div class="msg-card agent-card">
