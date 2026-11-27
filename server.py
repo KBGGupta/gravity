@@ -166,10 +166,25 @@ class AgentHttpHandler(http.server.BaseHTTPRequestHandler):
             state.config["provider"] = prov
             if prov == "demo":
                 state.config["model_name"] = "smart-engine"
+            elif prov == "ollama":
+                state.config["model_name"] = "qwen2.5-coder"
+                state.config["base_url"] = "http://localhost:11434/v1"
+            elif prov == "copilot":
+                state.config["model_name"] = "gpt-4o"
+                state.config["base_url"] = "https://models.inference.ai.azure.com"
+            elif prov == "gemini":
+                state.config["model_name"] = "gemini-1.5-flash"
+                state.config["base_url"] = "https://generativelanguage.googleapis.com/v1beta/openai"
+            elif prov == "groq":
+                state.config["model_name"] = "llama-3.3-70b-versatile"
+                state.config["base_url"] = "https://api.groq.com/openai/v1"
+            elif prov == "openrouter":
+                state.config["model_name"] = "meta-llama/llama-3.3-70b-instruct:free"
+                state.config["base_url"] = "https://openrouter.ai/api/v1"
             save_config(state.config)
             state.agent.update_config(state.config)
             if state.config.get("voice_feedback", True):
-                speaker.speak(f"Switched provider to {prov}.")
+                speaker.speak(f"Active model switched to {prov}.")
             self.send_json({"status": "switched", "config": state.config})
 
         elif path == "/api/config/reset":

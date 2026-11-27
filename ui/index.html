@@ -100,13 +100,15 @@
           <!-- Welcome Message -->
           <div class="msg-card agent-card">
             <div class="msg-header">
-              <span class="msg-avatar">⚡</span>
-              <span class="msg-author">Devi Gravity</span>
+              <h4 class="msg-heading" tabindex="0">
+                <span class="msg-avatar" aria-hidden="true">⚡</span>
+                <span class="msg-author">Devi Gravity replied:</span>
+              </h4>
               <span class="msg-time">System</span>
             </div>
             <div class="msg-body">
               <p>Namaste! I am <strong>Devi Gravity</strong>, your Autonomous Code Agent.</p>
-              <p>I can edit code, inspect git repos, run database queries, and execute terminal commands. Full NVDA accessibility is enabled.</p>
+              <p>I can edit code, inspect git repos, run database queries, and execute terminal commands. Full NVDA accessibility is enabled (Use <strong>H</strong> to jump message headings!).</p>
               <div class="quick-chips">
                 <button class="chip" onclick="setInputPrompt('List all files in this workspace')">📁 List Files</button>
                 <button class="chip" onclick="setInputPrompt('Check git status and recent commits')">🌿 Git Status</button>
@@ -131,12 +133,24 @@
             <textarea
               id="promptInput"
               class="prompt-textarea"
-              placeholder="Ask Antigravity Agent to write code, fix bugs, inspect git, or run SQL... (Ctrl+Enter to send, F6 for Chat)"
+              placeholder="Ask Devi Gravity to write code, fix bugs, inspect git, or run SQL... (Ctrl+Enter to send, F6 for Chat)"
               rows="3"
               aria-label="Agent instruction prompt input"
             ></textarea>
             <div class="input-bottom-bar">
-              <span class="input-hint">Press <strong>Ctrl + Enter</strong> to send | <strong>F6</strong> to toggle Chat history</span>
+              <!-- Inline Model Selection (Antigravity Style) -->
+              <div class="input-model-selector-container">
+                <label for="inlineModelSelect" class="inline-model-label">🤖 Model:</label>
+                <select id="inlineModelSelect" class="inline-model-select" onchange="onInlineModelChange()" aria-label="Select AI Model to use for Devi Gravity">
+                  <option value="ollama">Ollama (qwen2.5-coder / Local)</option>
+                  <option value="demo">Smart Engine (Built-in / Free)</option>
+                  <option value="copilot">GitHub Copilot (gpt-4o)</option>
+                  <option value="gemini">Google Gemini (Flash)</option>
+                  <option value="groq">Groq (Llama 3.3)</option>
+                  <option value="openrouter">OpenRouter (Free)</option>
+                </select>
+                <button id="btnSaveInlineModel" class="btn-model-save" onclick="onInlineModelChange()" title="Save Model choice" aria-label="Save and apply selected AI model">✓ Save Model</button>
+              </div>
               <div class="input-actions">
                 <button id="btnStop" class="btn-danger" disabled aria-label="Stop running agent (Escape)">
                   🛑 Stop

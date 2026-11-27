@@ -179,6 +179,12 @@ async function loadConfig() {
     document.getElementById("txtBaseUrl").value = data.base_url || "http://localhost:11434/v1";
     document.getElementById("chkVoiceFeedback").checked = data.voice_feedback !== false;
 
+    // Fill inline model selector below input box
+    const inlineSelect = document.getElementById("inlineModelSelect");
+    if (inlineSelect) {
+      inlineSelect.value = data.provider || "ollama";
+    }
+
     // Check Ollama status
     checkOllamaHealth();
   } catch (err) {
@@ -226,6 +232,38 @@ async function quickSwitchToDemo() {
 function dismissOllamaBanner() {
   const banner = document.getElementById("ollamaNoticeBanner");
   if (banner) banner.style.display = "none";
+}
+
+async function onInlineModelChange() {
+  const select = document.getElementById("inlineModelSelect");
+  if (!select) return;
+  const prov = select.value;
+
+  try {
+    const res = await fetch("/api/provider/quick-switch", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ provider: prov })
+    });
+    if (res.ok) {
+      await loadConfig();
+      // Optional subtle visual confirmation
+      const saveBtn = document.getElementById("btnSaveInlineModel");
+      if (saveBtn) {
+        const origText = saveBtn.textContent;
+        saveBtn.textContent = "✓ Saved!";
+        saveBtn.style.backgroundColor = "var(--accent-green)";
+        saveBtn.style.color = "#000";
+        setTimeout(() => {
+          saveBtn.textContent = origText;
+          saveBtn.style.backgroundColor = "";
+          saveBtn.style.color = "";
+        }, 1200);
+      }
+    }
+  } catch (err) {
+    alert("Model change failed: " + err.message);
+  }
 }
 
 async function saveSettings() {
@@ -397,32 +435,34 @@ function appendMessage(role, content, extra = null) {
 
   let cardClass = "agent-card";
   let avatar = "⚡";
-  let author = "Devi Gravity";
+  let headingText = "Devi Gravity replied:";
 
   const lowerRole = (role || "").toLowerCase();
   if (lowerRole.includes("user")) {
     cardClass = "user-card";
     avatar = "👤";
-    author = "You";
+    headingText = "You sent:";
   } else if (lowerRole.includes("tool call")) {
     cardClass = "tool-card";
     avatar = "🛠️";
-    author = "Tool Invocation";
+    headingText = "Tool Invocation:";
   } else if (lowerRole.includes("tool result")) {
     cardClass = "tool-card";
     avatar = "📋";
-    author = "Tool Output";
+    headingText = "Tool Output:";
   } else if (lowerRole.includes("system")) {
     cardClass = "agent-card";
     avatar = "⚙️";
-    author = "System";
+    headingText = "System Notice:";
   }
 
   card.className = `msg-card ${cardClass}`;
   card.innerHTML = `
     <div class="msg-header">
-      <span class="msg-avatar">${avatar}</span>
-      <span class="msg-author">${author}</span>
+      <h4 class="msg-heading" tabindex="0">
+        <span class="msg-avatar" aria-hidden="true">${avatar}</span>
+        <span class="msg-author">${headingText}</span>
+      </h4>
       <span class="msg-time">${new Date().toLocaleTimeString()}</span>
     </div>
     <div class="msg-body">${escapeHtml(content)}</div>
